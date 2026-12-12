@@ -5,6 +5,7 @@ import { getTentangContent } from '../../lib/content';
 
 const t = getTentangContent();
 
+const visionRows = (t.visionItems.length ? t.visionItems : ['']).map((v) => [v]);
 const missionRows = (t.missionItems.length ? t.missionItems : ['']).map((m) => [m]);
 const valueRows = t.values.map((v) => [v.label, v.title, v.desc]);
 ---
@@ -26,7 +27,14 @@ const valueRows = t.values.map((v) => [v.label, v.title, v.desc]);
 
     <h2>Visi &amp; misi</h2>
     <label>Judul visi<input type="text" name="visionTitle" value={t.visionTitle} /></label>
-    <label>Visi<textarea name="visionText">{t.visionText}</textarea></label>
+    <AdminRepeatList
+      nameStem="vision"
+      rowTitle="Visi"
+      addLabel="Tambah poin visi"
+      layout="stack"
+      fields={[{ suffix: '', label: 'Poin visi' }]}
+      rows={visionRows}
+    />
     <label>Judul misi<input type="text" name="missionTitle" value={t.missionTitle} /></label>
     <AdminRepeatList
       nameStem="mission"

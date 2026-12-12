@@ -39,7 +39,17 @@ const people = getPeople(true);
     <div class="container info-grid">
       <article class="info-item">
         <h3>{t.visionTitle}</h3>
-        <p>{t.visionText}</p>
+        {
+          t.visionItems.length > 0 ? (
+            <ul class="check-list">
+              {t.visionItems.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          ) : (
+            <p>{t.visionText}</p>
+          )
+        }
       </article>
       <article class="info-item">
         <h3>{t.missionTitle}</h3>

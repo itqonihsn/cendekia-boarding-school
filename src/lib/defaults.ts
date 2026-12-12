@@ -179,6 +179,9 @@ export const defaultTentangContent: TentangContent = {
   visionTitle: 'Visi',
   visionText:
     'Terdidiknya Generasi Emas Nusantara Islami Untuk Semesta (GENIUS) dengan karakter ahli ibadah, berilmu, produktif, peduli dan berjiwa pemimpin.',
+  visionItems: [
+    'Terdidiknya Generasi Emas Nusantara Islami Untuk Semesta (GENIUS) dengan karakter ahli ibadah, berilmu, produktif, peduli dan berjiwa pemimpin.',
+  ],
   missionTitle: 'Misi',
   missionItems: [
     'Menumbuhkan ketakwaan dan keshalihan dalam ibadah',

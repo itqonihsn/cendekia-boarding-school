@@ -29,7 +29,29 @@ import type {
   SiteSettings,
   TestimonialItem,
   TentangContent,
+  TentangValue,
 } from './types';
+
+function mapTentangValues(values: TentangValue[]): TentangValue[] {
+  return values.map((v) => ({
+    label: v.label ?? '',
+    title: v.title ?? '',
+    desc: v.desc ?? '',
+  }));
+}
+
+function valuesHaveContent(values: TentangValue[]): boolean {
+  return values.some((v) => v.label.trim() || v.title.trim() || v.desc.trim());
+}
+
+/** Pulihkan nilai inti bila pernah tersimpan kosong; jangan timpa data admin yang valid. */
+function resolveTentangValues(stored: TentangValue[] | undefined): TentangValue[] {
+  if (stored === undefined) return defaultTentangContent.values;
+  if (!stored.length) return [...defaultTentangContent.values];
+  const mapped = mapTentangValues(stored);
+  if (!valuesHaveContent(mapped)) return [...defaultTentangContent.values];
+  return mapped;
+}
 
 function nextListId<T extends { id: number }>(items: T[]): number {
   return items.reduce((max, item) => Math.max(max, item.id), 0) + 1;
@@ -298,15 +320,46 @@ export function deletePerson(id: number) {
 }
 
 export function getHomeContent(): HomeContent {
-  return readJson('home', defaultHomeContent);
+  const stored = readJson<Partial<HomeContent>>('home', defaultHomeContent);
+  return {
+    ...defaultHomeContent,
+    ...stored,
+    pillars: stored.pillars?.length ? stored.pillars : defaultHomeContent.pillars,
+    aboutBullets: stored.aboutBullets?.length
+      ? stored.aboutBullets
+      : defaultHomeContent.aboutBullets,
+  };
 }
 
 export function saveHomeContent(value: HomeContent) {
   writeJson('home', value);
 }
 
+function normalizeTentangContent(stored: Partial<TentangContent>): TentangContent {
+  const t: TentangContent = {
+    ...defaultTentangContent,
+    ...stored,
+    hero: { ...defaultTentangContent.hero, ...stored.hero },
+    missionItems: stored.missionItems?.length
+      ? stored.missionItems
+      : defaultTentangContent.missionItems,
+    values: resolveTentangValues(stored.values),
+    visionItems: stored.visionItems?.length ? [...stored.visionItems] : [],
+  };
+
+  if (!t.visionItems.length && t.visionText?.trim()) {
+    t.visionItems = [t.visionText.trim()];
+  }
+  if (!t.visionText?.trim() && t.visionItems.length) {
+    t.visionText = t.visionItems.join(' ');
+  }
+
+  return t;
+}
+
 export function getTentangContent(): TentangContent {
-  return readJson('tentang', defaultTentangContent);
+  const stored = readJson<Partial<TentangContent>>('tentang', defaultTentangContent);
+  return normalizeTentangContent(stored);
 }
 
 export function saveTentangContent(value: TentangContent) {

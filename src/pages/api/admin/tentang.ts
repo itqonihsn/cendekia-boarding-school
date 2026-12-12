@@ -8,6 +8,10 @@ export const POST: APIRoute = async ({ request, redirect }) => {
   const form = await request.formData();
   const current = getTentangContent();
 
+  const visionParsed = parseIndexedStringList(form, 'vision');
+  const visionItems = visionParsed.length ? visionParsed : current.visionItems;
+  const visionText = visionItems.join(' ').trim() || String(form.get('visionText') || current.visionText);
+
   const missionParsed = parseIndexedStringList(form, 'mission');
   const missionItems = missionParsed.length ? missionParsed : current.missionItems;
 
@@ -25,7 +29,8 @@ export const POST: APIRoute = async ({ request, redirect }) => {
     whoLead: String(form.get('whoLead') || current.whoLead),
     whoFoundationNote: String(form.get('whoFoundationNote') || current.whoFoundationNote),
     visionTitle: String(form.get('visionTitle') || current.visionTitle),
-    visionText: String(form.get('visionText') || current.visionText),
+    visionText,
+    visionItems,
     missionTitle: String(form.get('missionTitle') || current.missionTitle),
     missionItems,
     valuesEyebrow: String(form.get('valuesEyebrow') || current.valuesEyebrow),

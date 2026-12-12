@@ -61,7 +61,9 @@ export type TentangContent = {
   whoLead: string;
   whoFoundationNote: string;
   visionTitle: string;
+  /** @deprecated Dipakai sebagai fallback; utamakan visionItems. */
   visionText: string;
+  visionItems: string[];
   missionTitle: string;
   missionItems: string[];
   valuesEyebrow: string;
