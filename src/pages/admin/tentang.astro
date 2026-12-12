@@ -1,8 +1,12 @@
 ---
+import AdminRepeatList from '../../components/AdminRepeatList.astro';
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import { getTentangContent } from '../../lib/content';
 
 const t = getTentangContent();
+
+const missionRows = (t.missionItems.length ? t.missionItems : ['']).map((m) => [m]);
+const valueRows = t.values.map((v) => [v.label, v.title, v.desc]);
 ---
 
 <AdminLayout title="Kelola Tentang" active="tentang">
@@ -20,30 +24,36 @@ const t = getTentangContent();
     <label>Paragraf<textarea name="whoLead">{t.whoLead}</textarea></label>
     <label>Catatan yayasan<textarea name="whoFoundationNote">{t.whoFoundationNote}</textarea></label>
 
-    <h2>Visi & misi</h2>
+    <h2>Visi &amp; misi</h2>
     <label>Judul visi<input type="text" name="visionTitle" value={t.visionTitle} /></label>
     <label>Visi<textarea name="visionText">{t.visionText}</textarea></label>
     <label>Judul misi<input type="text" name="missionTitle" value={t.missionTitle} /></label>
-    {
-      [0, 1, 2, 3].map((i) => (
-        <label>Misi {i + 1}<input type="text" name={`mission${i}`} value={t.missionItems[i] || ''} /></label>
-      ))
-    }
+    <AdminRepeatList
+      nameStem="mission"
+      rowTitle="Misi"
+      addLabel="Tambah misi"
+      layout="stack"
+      fields={[{ suffix: '', label: 'Poin misi' }]}
+      rows={missionRows}
+    />
 
     <h2>Nilai inti</h2>
     <div class="admin-grid-2">
       <label>Eyebrow<input type="text" name="valuesEyebrow" value={t.valuesEyebrow} /></label>
       <label>Judul<input type="text" name="valuesTitle" value={t.valuesTitle} /></label>
     </div>
-    {
-      t.values.map((v, i) => (
-        <div class="admin-grid-3">
-          <label>Label<input type="text" name={`valueLabel${i}`} value={v.label} /></label>
-          <label>Judul<input type="text" name={`valueTitle${i}`} value={v.title} /></label>
-          <label>Deskripsi<textarea name={`valueDesc${i}`}>{v.desc}</textarea></label>
-        </div>
-      ))
-    }
+    <AdminRepeatList
+      nameStem="value"
+      rowTitle="Nilai"
+      addLabel="Tambah nilai"
+      layout="grid-3"
+      fields={[
+        { suffix: 'Label', label: 'Label (singkat)' },
+        { suffix: 'Title', label: 'Judul' },
+        { suffix: 'Desc', label: 'Deskripsi', multiline: true },
+      ]}
+      rows={valueRows.length ? valueRows : [['', '', '']]}
+    />
 
     <p style="margin-top:1.25rem"><button class="btn btn-primary" type="submit">Simpan tentang</button></p>
   </form>

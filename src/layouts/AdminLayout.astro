@@ -136,8 +136,117 @@ const error = Astro.url.searchParams.get('error');
         }
       }
 
-      bootQuill();
-      document.addEventListener('astro:page-load', bootQuill);
+      function renumberRepeatRows(container) {
+        container.querySelectorAll('[data-admin-repeat-row]').forEach((row, idx) => {
+          const num = row.querySelector('[data-row-num]');
+          if (num) num.textContent = String(idx + 1);
+        });
+      }
+
+      function nextRepeatIndex(container, stem, fields) {
+        let max = -1;
+        container.querySelectorAll('input[name], textarea[name]').forEach((el) => {
+          const name = el.getAttribute('name') || '';
+          for (const field of fields) {
+            const prefix = `${stem}${field.suffix}`;
+            if (!name.startsWith(prefix)) continue;
+            const rest = name.slice(prefix.length);
+            if (/^\d+$/.test(rest)) max = Math.max(max, Number.parseInt(rest, 10));
+          }
+        });
+        return max + 1;
+      }
+
+      function buildRepeatRow(listEl, index) {
+        const stem = listEl.dataset.stem || '';
+        const fields = JSON.parse(listEl.dataset.fields || '[]');
+        const rowTitle = listEl.dataset.rowTitle || 'Item';
+        const layout = listEl.dataset.layout || 'stack';
+        const gridClass =
+          layout === 'grid-2' ? 'admin-grid-2' : layout === 'grid-3' ? 'admin-grid-3' : 'admin-repeat-stack';
+
+        const row = document.createElement('div');
+        row.className = 'admin-repeat-row';
+        row.dataset.adminRepeatRow = '';
+
+        const head = document.createElement('div');
+        head.className = 'admin-repeat-row-head';
+        head.innerHTML = `<span class="admin-repeat-row-label">${rowTitle} <span data-row-num>${index + 1}</span></span>`;
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'btn btn-outline admin-repeat-remove';
+        removeBtn.dataset.removeRow = '';
+        removeBtn.textContent = 'Hapus';
+        head.appendChild(removeBtn);
+        row.appendChild(head);
+
+        const grid = document.createElement('div');
+        grid.className = gridClass;
+        for (const field of fields) {
+          const label = document.createElement('label');
+          label.textContent = field.label + ' ';
+          const name = `${stem}${field.suffix}${index}`;
+          if (field.multiline) {
+            const ta = document.createElement('textarea');
+            ta.name = name;
+            if (field.placeholder) ta.placeholder = field.placeholder;
+            label.appendChild(ta);
+          } else {
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.name = name;
+            if (field.placeholder) input.placeholder = field.placeholder;
+            label.appendChild(input);
+          }
+          grid.appendChild(label);
+        }
+        row.appendChild(grid);
+        return row;
+      }
+
+      function initAdminRepeatLists() {
+        document.querySelectorAll('[data-admin-repeat]').forEach((listEl) => {
+          if (listEl.dataset.repeatReady === '1') return;
+          listEl.dataset.repeatReady = '1';
+
+          const rowsHost = listEl.querySelector('[data-rows]');
+          const addBtn = listEl.querySelector('[data-add-row]');
+          if (!rowsHost || !addBtn) return;
+
+          listEl.addEventListener('click', (event) => {
+            const target = event.target;
+            if (!(target instanceof HTMLElement)) return;
+            if (target.closest('[data-remove-row]')) {
+              const row = target.closest('[data-admin-repeat-row]');
+              const rows = rowsHost.querySelectorAll('[data-admin-repeat-row]');
+              if (row && rows.length > 1) {
+                row.remove();
+                renumberRepeatRows(rowsHost);
+              }
+            }
+          });
+
+          addBtn.addEventListener('click', () => {
+            const fields = JSON.parse(listEl.dataset.fields || '[]');
+            const stem = listEl.dataset.stem || '';
+            const idx = nextRepeatIndex(listEl, stem, fields);
+            const row = buildRepeatRow(listEl, idx);
+            rowsHost.appendChild(row);
+            renumberRepeatRows(rowsHost);
+            const firstInput = row.querySelector('input, textarea');
+            if (firstInput instanceof HTMLElement) firstInput.focus();
+          });
+        });
+      }
+
+      function bootAdminUi() {
+        bootQuill();
+        initAdminRepeatLists();
+      }
+
+      bootAdminUi();
+      document.addEventListener('astro:page-load', bootAdminUi);
     </script>
   </body>
 </html>

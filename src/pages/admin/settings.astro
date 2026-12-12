@@ -17,11 +17,21 @@ const site = getSiteSettings();
       <label>Domain (canonical)<input type="url" name="domain" value={site.domain} /></label>
       <label>Email<input type="email" name="email" value={site.email} required /></label>
       <label>
-        Telepon / WhatsApp
-        <input type="text" name="phone" value={site.phone} required placeholder="+62 812-xxxx-xxxx" />
+        Telepon (tampilan &amp; tel:)
+        <input type="text" name="phone" value={site.phone} required placeholder="+62 813-xxxx-xxxx" />
+      </label>
+      <label>
+        Nomor WhatsApp (link Hubungi / Daftar)
+        <input
+          type="text"
+          name="whatsapp"
+          value={site.whatsapp || ''}
+          placeholder="Kosongkan = sama dengan telepon di atas"
+        />
       </label>
       <p class="admin-media-hint" style="margin:-0.5rem 0 0.75rem">
-        Nomor ini dipakai untuk tombol chat WhatsApp di halaman Kontak dan footer.
+        Nomor WhatsApp dipakai untuk tombol &quot;Hubungi&quot;, pendaftaran PPDB, dan formulir Kontak. Format:
+        +62 8xxx atau 08xxx (langsung ke chat WhatsApp).
       </p>
       <label>Alamat<input type="text" name="address" value={site.address} required /></label>
       <label>Jam layanan<input type="text" name="hours" value={site.hours} required /></label>

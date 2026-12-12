@@ -32,6 +32,7 @@ export const POST: APIRoute = async ({ request, redirect }) => {
     tagline: String(form.get('tagline') || current.tagline),
     email: String(form.get('email') || current.email),
     phone: String(form.get('phone') || current.phone),
+    whatsapp: String(form.get('whatsapp') ?? current.whatsapp ?? ''),
     address: String(form.get('address') || current.address),
     hours: String(form.get('hours') || current.hours),
     logo,

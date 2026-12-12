@@ -5,6 +5,7 @@ import {
   getPpdbContent,
   getSchedule,
   getSiteSettings,
+  getWhatsappPhone,
   getTestimonials,
   listFacilities,
   listPrograms,
@@ -12,13 +13,14 @@ import {
 import { waHref, waLinkAttrs, whatsappChatUrl } from '../lib/whatsapp';
 
 const site = getSiteSettings();
+const waPhone = getWhatsappPhone(site);
 const ppdb = getPpdbContent();
 const waPendaftaran = whatsappChatUrl(
-  site.phone,
+  waPhone,
   ppdb.waMessage ||
     `Assalamu'alaikum, saya ingin informasi pendaftaran santri baru TA ${ppdb.academicYear} di SMP Cendekia Boarding School.`,
 );
-const waHubungi = whatsappChatUrl(site.phone, `Assalamu'alaikum, saya ingin bertanya tentang CBS.`);
+const waHubungi = whatsappChatUrl(waPhone, `Assalamu'alaikum, saya ingin bertanya tentang CBS.`);
 const facilities = listFacilities(true);
 const schedule = getSchedule(true);
 const testimonials = getTestimonials(true);

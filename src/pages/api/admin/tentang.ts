@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getTentangContent, saveTentangContent } from '../../../lib/content';
+import { parseIndexedStringList, parseValuesFromForm } from '../../../lib/admin-repeat';
 
 export const prerender = false;
 
@@ -7,12 +8,11 @@ export const POST: APIRoute = async ({ request, redirect }) => {
   const form = await request.formData();
   const current = getTentangContent();
 
-  const missionItems = [0, 1, 2, 3].map((i) => String(form.get(`mission${i}`) || '')).filter(Boolean);
-  const values = [0, 1, 2].map((i) => ({
-    label: String(form.get(`valueLabel${i}`) || ''),
-    title: String(form.get(`valueTitle${i}`) || ''),
-    desc: String(form.get(`valueDesc${i}`) || ''),
-  }));
+  const missionParsed = parseIndexedStringList(form, 'mission');
+  const missionItems = missionParsed.length ? missionParsed : current.missionItems;
+
+  const valuesParsed = parseValuesFromForm(form);
+  const values = valuesParsed.length ? valuesParsed : current.values;
 
   saveTentangContent({
     hero: {

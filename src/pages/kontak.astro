@@ -1,15 +1,16 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getPageHero, getSiteSettings } from '../lib/content';
+import { getPageHero, getSiteSettings, getWhatsappPhone } from '../lib/content';
 import { whatsappChatUrl, whatsappDigits } from '../lib/whatsapp';
 
 const site = getSiteSettings();
+const waPhone = getWhatsappPhone(site);
 const hero = getPageHero('kontak');
 const waDefault = whatsappChatUrl(
-  site.phone,
+  waPhone,
   `Assalamu'alaikum, saya ingin bertanya terkait ${site.shortName}.`,
 );
-const waMeBase = whatsappDigits(site.phone);
+const waMeBase = whatsappDigits(waPhone);
 ---
 
 <BaseLayout

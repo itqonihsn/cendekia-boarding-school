@@ -6,6 +6,8 @@ export type SiteSettings = {
   tagline: string;
   email: string;
   phone: string;
+  /** Nomor khusus link wa.me; kosong = pakai telepon. */
+  whatsapp: string;
   address: string;
   hours: string;
   logo: string;

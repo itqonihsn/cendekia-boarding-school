@@ -1,0 +1,110 @@
+---
+export type RepeatField = {
+  /** Suffix after index, e.g. `Title` → pillarTitle0 when nameStem is `pillar` */
+  suffix: string;
+  label: string;
+  multiline?: boolean;
+  placeholder?: string;
+};
+
+interface Props {
+  /** Stem for field names: pillar + Title → pillarTitle0 */
+  nameStem: string;
+  fields: RepeatField[];
+  /** Each row: parallel array matching `fields` suffixes */
+  rows: string[][];
+  addLabel?: string;
+  rowTitle?: string;
+  layout?: 'stack' | 'grid-2' | 'grid-3';
+}
+
+const {
+  nameStem,
+  fields,
+  rows,
+  addLabel = 'Tambah',
+  rowTitle = 'Item',
+  layout = 'stack',
+} = Astro.props;
+
+const gridClass =
+  layout === 'grid-2' ? 'admin-grid-2' : layout === 'grid-3' ? 'admin-grid-3' : 'admin-repeat-stack';
+---
+
+<div
+  class="admin-repeat"
+  data-admin-repeat
+  data-stem={nameStem}
+  data-fields={JSON.stringify(fields)}
+  data-row-title={rowTitle}
+  data-layout={layout}
+>
+  <div class="admin-repeat-rows" data-rows>
+    {
+      rows.map((row, i) => (
+        <div class="admin-repeat-row" data-admin-repeat-row>
+          <div class="admin-repeat-row-head">
+            <span class="admin-repeat-row-label">
+              {rowTitle} <span data-row-num>{i + 1}</span>
+            </span>
+            <button class="btn btn-outline admin-repeat-remove" type="button" data-remove-row>
+              Hapus
+            </button>
+          </div>
+          <div class:list={[gridClass]}>
+            {fields.map((field, fi) => {
+              const name = `${nameStem}${field.suffix}${i}`;
+              const value = row[fi] ?? '';
+              return field.multiline ? (
+                <label>
+                  {field.label}
+                  <textarea name={name} placeholder={field.placeholder}>{value}</textarea>
+                </label>
+              ) : (
+                <label>
+                  {field.label}
+                  <input type="text" name={name} value={value} placeholder={field.placeholder} />
+                </label>
+              );
+            })}
+          </div>
+        </div>
+      ))
+    }
+  </div>
+  <p style="margin:0.75rem 0 0">
+    <button class="btn btn-outline admin-repeat-add" type="button" data-add-row>
+      + {addLabel}
+    </button>
+  </p>
+</div>
+
+<style>
+  .admin-repeat-row {
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.75rem;
+    background: #fafcfa;
+  }
+  .admin-repeat-row-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+  }
+  .admin-repeat-row-label {
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  .admin-repeat-remove {
+    font-size: 0.82rem;
+    padding: 0.35rem 0.65rem;
+    min-height: auto;
+  }
+  .admin-repeat-stack {
+    display: grid;
+    gap: 0.65rem;
+  }
+</style>

@@ -44,7 +44,16 @@ function sortPublished<T extends { id: number; published: boolean; sortOrder: nu
 }
 
 export function getSiteSettings(): SiteSettings {
-  return { ...defaultSiteSettings, ...readJson('site', defaultSiteSettings) };
+  const merged = { ...defaultSiteSettings, ...readJson('site', defaultSiteSettings) };
+  if (merged.whatsapp === undefined) merged.whatsapp = '';
+  return merged;
+}
+
+/** Nomor untuk link WhatsApp (tombol Hubungi / PPDB). */
+export function getWhatsappPhone(settings?: SiteSettings): string {
+  const s = settings ?? getSiteSettings();
+  const dedicated = (s.whatsapp ?? '').trim();
+  return dedicated || s.phone;
 }
 
 export function saveSiteSettings(value: SiteSettings) {

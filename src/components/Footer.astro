@@ -1,4 +1,5 @@
 ---
+import { getWhatsappPhone } from '../lib/content';
 import type { SiteSettings } from '../lib/types';
 import { whatsappChatUrl } from '../lib/whatsapp';
 
@@ -7,7 +8,7 @@ interface Props {
 }
 
 const { site } = Astro.props;
-const waUrl = whatsappChatUrl(site.phone);
+const waUrl = whatsappChatUrl(getWhatsappPhone(site));
 const phoneDisplay = site.phone.replace(/^\+62\s?/, '0').replace(/\s|-/g, '') || site.phone;
 ---
 

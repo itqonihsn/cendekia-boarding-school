@@ -24,6 +24,7 @@ export const defaultSiteSettings: SiteSettings = {
   tagline: site.tagline,
   email: site.email,
   phone: site.phone,
+  whatsapp: '',
   address: site.address,
   hours: site.hours,
   logo: site.logo,

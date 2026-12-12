@@ -1,10 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { getPageHero, getSiteSettings, listPrograms } from '../lib/content';
+import { getPageHero, getSiteSettings, getWhatsappPhone, listPrograms } from '../lib/content';
 import { waHref, waLinkAttrs, whatsappProgramUrl } from '../lib/whatsapp';
 
 const site = getSiteSettings();
-const waProgram = whatsappProgramUrl(site.phone, site.shortName);
+const waProgram = whatsappProgramUrl(getWhatsappPhone(site), site.shortName);
 const hero = getPageHero('program');
 const programs = listPrograms(true);
 ---

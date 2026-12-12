@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { getHomeContent, saveHomeContent } from '../../../lib/content';
 import { adminErrorRedirect } from '../../../lib/admin-api';
 import { parseImagePathFromForm } from '../../../lib/admin-form';
+import { parseIndexedStringList, parsePillarsFromForm } from '../../../lib/admin-repeat';
 import { saveUpload } from '../../../lib/upload';
 
 export const prerender = false;
@@ -19,12 +20,11 @@ export const POST: APIRoute = async ({ request, redirect }) => {
     heroImage = uploaded.path;
   }
 
-  const pillars = [0, 1, 2].map((i) => ({
-    title: String(form.get(`pillarTitle${i}`) || ''),
-    desc: String(form.get(`pillarDesc${i}`) || ''),
-  }));
+  const pillarsParsed = parsePillarsFromForm(form);
+  const pillars = pillarsParsed.length ? pillarsParsed : current.pillars;
 
-  const aboutBullets = [0, 1, 2, 3].map((i) => String(form.get(`aboutBullet${i}`) || '')).filter(Boolean);
+  const aboutParsed = parseIndexedStringList(form, 'aboutBullet');
+  const aboutBullets = aboutParsed.length ? aboutParsed : current.aboutBullets;
 
   saveHomeContent({
     heroTitle: String(form.get('heroTitle') || current.heroTitle),
