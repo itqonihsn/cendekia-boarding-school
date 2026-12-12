@@ -81,6 +81,31 @@
   margin-top: 1rem;
 }
 
+/* btn-outline publik pakai teks putih (on-blue); di kartu admin putih harus biru gelap */
+.admin-main .btn-outline {
+  background: var(--surface);
+  color: var(--blue-700);
+  border: 2px solid var(--blue-700);
+}
+
+.admin-main .btn-outline:hover {
+  background: var(--sky-100);
+}
+
+.admin-main .admin-repeat-add.btn-outline {
+  font-weight: 700;
+}
+
+.admin-main .admin-repeat-remove {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.admin-main .admin-repeat-remove:hover {
+  background: #f5d0cc;
+}
+
 .admin-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
